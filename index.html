@@ -1,0 +1,1821 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flächenlage-Training Feuerwehr</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef1f5;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #64748b;
+      --line: #d8dee8;
+      --red: #b91c1c;
+      --red-dark: #991b1b;
+      --green: #0b6b3a;
+      --green-dark: #09592f;
+      --blue: #1d4ed8;
+      --slate: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    main {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 28px 0;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .status {
+      min-width: 170px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .start-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 0.8fr 0.8fr;
+      gap: 16px;
+      align-items: end;
+    }
+
+    .manage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: #334155;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    select,
+    input {
+      width: 100%;
+      height: 44px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 12px;
+      background: #ffffff;
+      color: #111827;
+      font: inherit;
+      font-size: 16px;
+    }
+
+    .inline-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+    }
+
+    .keyword-form {
+      display: grid;
+      grid-template-columns: 110px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    button {
+      min-height: 44px;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 18px;
+      color: #ffffff;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .start {
+      background: var(--green);
+    }
+
+    .start:hover {
+      background: var(--green-dark);
+    }
+
+    .stop {
+      background: var(--red);
+    }
+
+    .stop:hover {
+      background: var(--red-dark);
+    }
+
+    .clear,
+    .add {
+      background: var(--slate);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .current-event {
+      border-left: 6px solid var(--blue);
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.35;
+      min-height: 86px;
+      display: flex;
+      align-items: center;
+    }
+
+    .current-event.flash {
+      animation: EinsatzBlink 0.85s ease-in-out;
+    }
+
+    @keyframes EinsatzBlink {
+      0% {
+        background: #ffffff;
+        box-shadow: none;
+      }
+      20% {
+        background: #fff3b0;
+        box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.45);
+      }
+      45% {
+        background: #ffffff;
+        box-shadow: none;
+      }
+      70% {
+        background: #fff3b0;
+        box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.35);
+      }
+      100% {
+        background: #ffffff;
+        box-shadow: none;
+      }
+    }
+
+    .list {
+      height: 170px;
+      overflow: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #eef2f7;
+      padding: 4px 0;
+    }
+
+    .list-item:last-child {
+      border-bottom: 0;
+    }
+
+    .remove {
+      min-height: 26px;
+      padding: 0 8px;
+      background: #e2e8f0;
+      color: #172033;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .log {
+      height: min(38vh, 390px);
+      overflow: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .runtime-warning {
+      border-left: 6px solid #f59e0b;
+      background: #fffbeb;
+      color: #78350f;
+      font-weight: 700;
+    }
+
+    .runtime-warning.ready {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      header,
+      .start-grid,
+      .manage-grid,
+      .keyword-form {
+        grid-template-columns: 1fr;
+        display: grid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Flächenlage-Training</h1>
+        <p class="subtitle">Szenario auswählen, Zeiten einstellen, eigene Straßen und Stichworte ergänzen.</p>
+      </div>
+      <div id="status" class="status">Bereit</div>
+    </header>
+
+    <section id="runtimeWarning" class="runtime-warning">
+      Diese Datei wird gerade nur als Vorschau angezeigt oder JavaScript ist deaktiviert. Öffne sie in einem echten Browser über „Teilen“ und „In Safari öffnen“ oder stelle sie als kleine Webseite bereit.
+    </section>
+
+    <section>
+      <h2>Simulation</h2>
+      <div class="start-grid">
+        <div>
+          <label for="scenario">Flächenlage</label>
+          <select id="scenario">
+            <option value="Sturm">Sturm</option>
+          </select>
+        </div>
+        <div>
+          <label for="events">Anzahl Einsätze</label>
+          <input id="events" type="number" min="1" max="999" step="1" value="15">
+        </div>
+        <div>
+          <label for="minDelay">Min. Abstand in Sekunden</label>
+          <input id="minDelay" type="number" min="0" max="3600" step="0.5" value="2">
+        </div>
+        <div>
+          <label for="maxDelay">Max. Abstand in Sekunden</label>
+          <input id="maxDelay" type="number" min="0" max="3600" step="0.5" value="5">
+        </div>
+      </div>
+      <div class="hint">Hausnummern werden zufällig erzeugt. Es werden keine echten Personendaten verwendet.</div>
+    </section>
+
+    <section>
+      <h2>Eigene Daten</h2>
+      <div class="manage-grid">
+        <div>
+          <label for="streetInput">Straße hinzufügen</label>
+          <div class="inline-form">
+            <input id="streetInput" type="text" placeholder="z. B. Grethen: Dorfstraße oder Kirchstraße">
+            <button id="addStreetButton" class="add" type="button">Hinzufügen</button>
+          </div>
+          <div class="hint" id="streetCount"></div>
+          <div id="streetList" class="list"></div>
+        </div>
+
+        <div>
+          <label>Einsatzstichwort hinzufügen</label>
+          <div class="keyword-form">
+            <div>
+              <label for="keywordCode">Kennung</label>
+              <input id="keywordCode" type="text" placeholder="TH1">
+            </div>
+            <div>
+              <label for="keywordDescription">Beschreibung</label>
+              <input id="keywordDescription" type="text" placeholder="Baum auf Straße">
+            </div>
+            <button id="addKeywordButton" class="add" type="button">Hinzufügen</button>
+          </div>
+          <div class="hint" id="keywordCount"></div>
+          <div id="keywordList" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button id="startButton" class="start" type="button">Start</button>
+      <button id="stopButton" class="stop" type="button" disabled>Stopp</button>
+      <button id="clearButton" class="clear" type="button">Protokoll leeren</button>
+    </div>
+
+    <section class="current-event" id="currentEvent">Noch kein Einsatz erzeugt.</section>
+
+    <section>
+      <h2>Einsatzprotokoll</h2>
+      <div id="log" class="log">Bereit.</div>
+    </section>
+  </main>
+
+  <script>
+    const storageKeys = {
+      streets: "flaechenlageEigeneStrassen",
+      keywords: "flaechenlageEigeneStichworte",
+      rareKeywords: "flaechenlageSelteneStichworte"
+    };
+
+    const scenarios = {
+      Sturm: [
+        ["TH1", "Baum auf Straße"],
+        ["TH1", "Ast auf Gehweg"],
+        ["TH1", "Kleine Fahrbahnverunreinigung"],
+        ["TH1", "Verkehrsschild umgestürzt"],
+        ["TH1", "Bauzaun umgestürzt"],
+        ["TH1", "Mülltonnen auf Fahrbahn"],
+        ["TH1", "Wasser läuft in Keller"],
+        ["TH1", "Gully verstopft"],
+        ["TH1", "Lose Dachziegel"],
+        ["TH1", "Tür durch Sturm zugeschlagen, Kind im Haus"],
+        ["TH1", "Carportdach teilweise gelöst"],
+        ["TH2", "Dach lose"],
+        ["TH1", "Keller überflutet"],
+        ["B1", "Baum brennt nach Blitzschlag"],
+        ["TH1", "Ast hängt gefährlich herab"],
+        ["TH2", "Stromleitung beschädigt"],
+        ["TH2", "Baum auf Pkw"],
+        ["TH2", "Baum auf Garage"],
+        ["TH2", "Baum droht auf Haus zu stürzen"],
+        ["TH2", "Dachhaut teilweise abgedeckt"],
+        ["TH2", "Telefonleitung heruntergerissen"],
+        ["TH2", "Baugerüst instabil"],
+        ["TH2", "Großer Ast blockiert Fahrbahn"],
+        ["TH2", "Keller stark überflutet"],
+        ["TH2", "Schaufenster durch Sturm beschädigt"],
+        ["TH2", "Werbetafel droht abzustürzen"],
+        ["TH2", "Trampolin in Stromleitung"],
+        ["B1", "Mülltonne brennt nach Blitzeinschlag"],
+        ["B1", "Kleinbrand durch Kurzschluss"],
+        ["B1", "Hecke brennt nach Blitzeinschlag"],
+        ["B2", "Dachstuhlbrand nach Blitzeinschlag", 0.2],
+        ["B2", "Brand an Gartenlaube nach Kurzschluss", 0.2],
+        ["B2", "Rauchentwicklung aus Sicherungskasten", 0.2],
+        ["ABC", "Auslaufende Betriebsstoffe nach Verkehrsunfall"],
+        ["ABC", "Gasgeruch nach Sturmschaden"],
+        ["ABC", "Gefahrstoffbehälter im Bachlauf"],
+        ["TH1", "Person im Aufzug eingeschlossen nach Stromausfall"],
+        ["TH1", "Straße überflutet"],
+        ["TH2", "Unterführung überflutet"],
+        ["TH1", "Kellerpumpe ausgefallen"],
+        ["TH1", "Sandsäcke an Einsatzstelle benötigt"],
+        ["TH2", "Lose Solaranlage auf Dach"],
+        ["TH1", "Satellitenschüssel droht abzustürzen"],
+        ["TH2", "Baum auf Bahngleis"],
+        ["TH1", "Umgestürzter Anhänger auf Straße"],
+        ["TH1", "Mehrere Notrufe gleiche Straße, Lage unklar"],
+        ["BMA", "Brandmeldeanlage ausgelöst", 0.2],
+        ["BMA", "Brandmeldeanlage in Gewerbeobjekt ausgelöst", 0.2],
+        ["BMA", "Brandmeldeanlage in Pflegeeinrichtung ausgelöst", 0.2],
+        ["BMA", "Brandmeldeanlage nach Stromausfall ausgelöst", 0.2]
+      ]
+    };
+
+    // Quelle fuer den Straßenpool: Onlinestreet Grimma, Buchstaben-Seiten A-Z (aus den vom Nutzer genannten URLs).
+    // Wenn auf der Webseite kein Ortsteil in Klammern steht, wird die Straße der Kernstadt Grimma zugeordnet.
+    // Erst wird ein Ortsteil gleichverteilt gezogen, danach eine Straße aus diesem Ortsteil.
+    const defaultAddressAreas = [
+      {
+            place: "Grimma",
+            streets: [
+                  "Adolf-Damaschke-Straße",
+                  "Ahornweg",
+                  "Alte Bergstraße",
+                  "Alte Poststraße",
+                  "Am Anger",
+                  "Am Hang",
+                  "Am Herrenholz",
+                  "Am Hirschberg",
+                  "Am Hohen Stein",
+                  "Am Holzwinkel",
+                  "Am Kalkberg",
+                  "Am Lerchenberg",
+                  "Am Münchteich",
+                  "Am Pulverturm",
+                  "Am Rappenberg",
+                  "Am Rinderkombinat",
+                  "Am Rumberg",
+                  "Am Schomerberg",
+                  "Am Thostgrund",
+                  "Am Wall",
+                  "Am Waltherturm",
+                  "Am Wolfsgraben",
+                  "an Der Gartenmühle",
+                  "An der Holzecke",
+                  "An der Königsnase",
+                  "August-Bebel-Straße",
+                  "Augustinergasse",
+                  "Baderplan",
+                  "Bahrener Straße",
+                  "Birkenwäldchen",
+                  "Blumenstraße",
+                  "Bockenberg",
+                  "Bonhoefferstraße",
+                  "Brauereiweg",
+                  "Braugasse",
+                  "Broner Ring",
+                  "Brückenstraße",
+                  "Clara-Zetkin-Straße",
+                  "Colditzer Weg",
+                  "Diebsteig",
+                  "Dornaer Weg",
+                  "Döbener Weg",
+                  "Elfackerweg",
+                  "Espigstraße",
+                  "Fichteweg",
+                  "Fliederweg",
+                  "Florian-Geyer-Straße",
+                  "Floßplatz",
+                  "Forststraße",
+                  "Frauenkirchhof",
+                  "Frauenstraße",
+                  "Friedrich-Oettler-Straße",
+                  "Fährstraße",
+                  "Füllkrußstraße",
+                  "Fünfhäuserweg",
+                  "Gabelsbergerstraße",
+                  "Georg-Henning-Straße",
+                  "Gerbergasse",
+                  "Gerhart-Hauptmann-Ring",
+                  "Gerichtsring",
+                  "Gerichtsweg",
+                  "Gerichtswiesen",
+                  "Goethestraße",
+                  "Gorkistraße",
+                  "Grimmaer Wiesenstraße",
+                  "Großmühle",
+                  "Grundmühlenweg",
+                  "Gänseberg",
+                  "Gänseblümchenweg",
+                  "Göschenstraße",
+                  "Hagebuttenweg",
+                  "Harthgrund",
+                  "Harthweg",
+                  "Hegelstraße",
+                  "Heinrich-Heine-Straße",
+                  "Heinrich-Zille-Straße",
+                  "Herderweg",
+                  "Hohnstädter Straße",
+                  "Holunderweg",
+                  "Hopfenberg",
+                  "Husarenstraße",
+                  "Im Steingarten",
+                  "Kantstraße",
+                  "Karl-Marx-Straße",
+                  "Katharina-Von-Bora-Straße",
+                  "Kellerhäuser",
+                  "Kiefernweg",
+                  "Kleiststraße",
+                  "Klosterstraße",
+                  "Krautteichweg",
+                  "Kreuzstraße",
+                  "Krummweg",
+                  "Käthe-Kollwitz-Straße",
+                  "Köhlerstraße",
+                  "Lange Straße",
+                  "Langer Grund",
+                  "Lausicker Straße",
+                  "Leibnizweg",
+                  "Leipziger Platz",
+                  "Leipziger Straße",
+                  "Leisniger Straße",
+                  "Lessingstraße",
+                  "Lorenzstraße",
+                  "Luise-Urbaniak-Straße",
+                  "Malzhausgasse",
+                  "Malzmühlstraße",
+                  "Markt",
+                  "Marktgasse",
+                  "Mittelstraße",
+                  "Muldenstraße",
+                  "Mühlstraße",
+                  "Nerchauer Straße",
+                  "Neschwitzweg",
+                  "Neubauernmark",
+                  "Nicolaigasse",
+                  "Nicolaiplatz",
+                  "Nicolaistraße",
+                  "Pappertshainer Weg",
+                  "Pappisches Tor",
+                  "Paul-Gerhardt-Straße",
+                  "Paul-Gey-Straße",
+                  "Paul-Nikusch-Straße",
+                  "Planstraße A - B-Plan 103",
+                  "Planstraße B - B-Plan 103",
+                  "Planstraße C - B-Plan 103",
+                  "Planstraße D - B-Plan 103",
+                  "Platz der Einheit",
+                  "Poststraße",
+                  "Privatgrundstück",
+                  "Privatweg",
+                  "Prophetenberg",
+                  "Pufendorfstraße",
+                  "Pöppelmannbrücke",
+                  "Rappenbergring",
+                  "Robert-Blum-Straße",
+                  "Robert-Koch-Straße",
+                  "Rodelbahn",
+                  "Rosa-Luxemburg-Straße",
+                  "Röntgenweg",
+                  "Tempelbergstraße",
+                  "Thomas-Müntzer-Straße",
+                  "Tops",
+                  "Torgasse",
+                  "Tuchmachergasse",
+                  "Turmstraße",
+                  "Töpferstraße",
+                  "Ziegelweg",
+                  "Zum Wiesenacker",
+                  "Zwingergasse"
+            ]
+      },
+      {
+            place: "Bahren",
+            streets: [
+                  "Am Eichenwald",
+                  "Am Kettenberg",
+                  "Bahrener Ring",
+                  "Feldsiedlung",
+                  "Feldweg",
+                  "Internatsweg",
+                  "Kameruner Straße",
+                  "Loreleystraße",
+                  "Trakehnerstr."
+            ]
+      },
+      {
+            place: "Beiersdorf",
+            streets: [
+                  "Am Kranichteich",
+                  "Klingaer Straße",
+                  "Neue Grimmaer Straße",
+                  "Neue Hohnstädter Straße",
+                  "Neue Seelingstädter Straße",
+                  "Neuer Weg"
+            ]
+      },
+      {
+            place: "Bernbruch",
+            streets: [
+                  "Kirchgasse",
+                  "Lauterbacher Straße"
+            ]
+      },
+      {
+            place: "Bröhsen",
+            streets: [
+                  "Golzerner Straße",
+                  "Kirchrain",
+                  "Pflasterstraße",
+                  "Rosental",
+                  "Zum Schmied",
+                  "Zur Halsbreche",
+                  "Zur Windmühle"
+            ]
+      },
+      {
+            place: "Böhlen",
+            streets: [
+                  "Am Rodelberg",
+                  "Am Steinberg",
+                  "Borngasse",
+                  "Dürrweitzschener Straße",
+                  "Kösserner Straße",
+                  "Leipnitzer Straße",
+                  "Muschauer Grund",
+                  "Rittergutsweg",
+                  "Zum Wiesengrund",
+                  "Zur Schmiede",
+                  "Zur Schule"
+            ]
+      },
+      {
+            place: "Cannewitz",
+            streets: [
+                  "Alte Dorfstraße",
+                  "Am Bach",
+                  "Am Fischerplatz",
+                  "Denkwitzer Straße",
+                  "Fremdiswalder Str."
+            ]
+      },
+      {
+            place: "Deditz",
+            streets: [
+                  "Deditz"
+            ]
+      },
+      {
+            place: "Denkwitz",
+            streets: [
+                  "Denkwitz"
+            ]
+      },
+      {
+            place: "Dorna",
+            streets: [
+                  "Bornweg",
+                  "Hohle",
+                  "in Der Mitte",
+                  "Lehdenweg",
+                  "Muldenweg",
+                  "Nerchauer Landstraße",
+                  "Zum Bahndamm"
+            ]
+      },
+      {
+            place: "Draschwitz",
+            streets: [
+                  "Ablasser Straße",
+                  "Clennener Weg",
+                  "Rugesteinstraße",
+                  "Zur Stichl"
+            ]
+      },
+      {
+            place: "Döben",
+            streets: [
+                  "an Der Schäferei",
+                  "Bäckergasse",
+                  "Dorfplatz",
+                  "Göhrengasse",
+                  "Kastanienallee",
+                  "Kirschallee",
+                  "Kohlenstraße",
+                  "Pflaumenallee",
+                  "Teichmühle",
+                  "Zetten",
+                  "Ziegengrund"
+            ]
+      },
+      {
+            place: "Dürrweitzschen",
+            streets: [
+                  "Am Festplatz",
+                  "Am Jai",
+                  "Am Wachhübel",
+                  "Am Wasserturm",
+                  "Apfelweg",
+                  "Frauendorfer Straße",
+                  "Haselweg",
+                  "Kirschweg",
+                  "Muschauer Straße",
+                  "Ringstraße",
+                  "Zur Kaoline"
+            ]
+      },
+      {
+            place: "Frauendorf",
+            streets: [
+                  "Frauendorf"
+            ]
+      },
+      {
+            place: "Fremdiswalde",
+            streets: [
+                  "Fremdiswalde"
+            ]
+      },
+      {
+            place: "Förstgen",
+            streets: [
+                  "Bäckerstraße",
+                  "Fährweg",
+                  "Zum Thümmlitzsee"
+            ]
+      },
+      {
+            place: "Gastewitz",
+            streets: [
+                  "Zur Alten Windmühle",
+                  "Zur Linde"
+            ]
+      },
+      {
+            place: "Gaudichsroda",
+            streets: [
+                  "Gaudichsroda"
+            ]
+      },
+      {
+            place: "Golzern",
+            streets: [
+                  "Bröhsener Straße",
+                  "Deditzer Straße",
+                  "Hopfenweg",
+                  "Teichmühlenstraße",
+                  "Täubchenweg",
+                  "Zur Papierfabrik",
+                  "Zur Teichmühle"
+            ]
+      },
+      {
+            place: "Gornewitz",
+            streets: [
+                  "Gornewitz"
+            ]
+      },
+      {
+            place: "Grechwitz",
+            streets: [
+                  "Am Sägewerk",
+                  "an Der Nelse",
+                  "Döbener Straße",
+                  "Grube",
+                  "Kaditzscher Straße",
+                  "Markgraben",
+                  "Mutzschener Straße",
+                  "Zum Dorfanger"
+            ]
+      },
+      {
+            place: "Grethen",
+            streets: [
+                  "Am Berg",
+                  "Beiersdorfer Straße",
+                  "Grimmaer Straße",
+                  "Teichweg"
+            ]
+      },
+      {
+            place: "Grottewitz",
+            streets: [
+                  "Grottewitz"
+            ]
+      },
+      {
+            place: "Großbardau",
+            streets: [
+                  "Alte Salzstraße",
+                  "Alte Schulstraße",
+                  "Am Sandberg",
+                  "Am Schmiedeteich",
+                  "Am Weinberg",
+                  "an Der Gärtnerei",
+                  "Angerstraße",
+                  "Badergasse",
+                  "Bornaische Straße",
+                  "Brühl",
+                  "Böttcherweg",
+                  "Großbardauer Hauptstraße",
+                  "Großbothener Straße",
+                  "K 8353",
+                  "Nimbschener Straße",
+                  "Parthengrund",
+                  "Pestalozzistraße",
+                  "Porphyrweg"
+            ]
+      },
+      {
+            place: "Großbothen",
+            streets: [
+                  "Alte Kirchstraße",
+                  "Alte Ziegelei",
+                  "Am Stockweg",
+                  "An der Freiberger Muldenbrücke",
+                  "Bahnweg",
+                  "Colditzer Landstraße",
+                  "Eichberggasse",
+                  "Galgenberg",
+                  "Kleinbothen",
+                  "Kleinbothener Straße",
+                  "Lindigtgasse",
+                  "Mühlenweg",
+                  "Pappelweg",
+                  "Pfarrweg",
+                  "Rotsteg",
+                  "Zum Bahnhof"
+            ]
+      },
+      {
+            place: "Großsteinberg",
+            streets: [
+                  "Alte Dorfstraße",
+                  "Bergstraße",
+                  "Feldstraße",
+                  "Hohe Straße",
+                  "Kleine Gasse",
+                  "Mittelweg",
+                  "Nordstraße"
+            ]
+      },
+      {
+            place: "Göttwitz",
+            streets: [
+                  "Draschwitzer Landstr.",
+                  "Döberner Berg",
+                  "Liptitzer Straße"
+            ]
+      },
+      {
+            place: "Haubitz",
+            streets: [
+                  "Haubitzer Str.",
+                  "Zum Teich"
+            ]
+      },
+      {
+            place: "Hohnstädt",
+            streets: [
+                  "Am Hengstberg",
+                  "Grenzstraße",
+                  "Hengstbergstraße",
+                  "Hohnstädter Bruch",
+                  "Zur Goldgrube"
+            ]
+      },
+      {
+            place: "Höfgen",
+            streets: [
+                  "Am Schellbitz",
+                  "Höfgener Dorfstraße",
+                  "Messeweg",
+                  "Zur Fähre",
+                  "Zur Schiffsmühle"
+            ]
+      },
+      {
+            place: "Jeesewitz",
+            streets: [
+                  "Alte Jeesewitzer Straße",
+                  "Chausseestraße"
+            ]
+      },
+      {
+            place: "Kaditzsch",
+            streets: [
+                  "Am Muldenhang",
+                  "Gartenweg",
+                  "Grechwitzer Straße",
+                  "Höfgener Straße",
+                  "Teichstraße",
+                  "Tischlergasse",
+                  "Turmweg",
+                  "Zick-Zack-Weg"
+            ]
+      },
+      {
+            place: "Keiselwitz",
+            streets: [
+                  "Brunnengasse",
+                  "Griesenweg",
+                  "Halbmondweg",
+                  "Keiselwitzer Hauptstraße",
+                  "Lowitzschweg",
+                  "Pabstmühle",
+                  "Pfannkuchenmühle"
+            ]
+      },
+      {
+            place: "Kleinbardau",
+            streets: [
+                  "Am Dorfteich",
+                  "Glastener Straße",
+                  "Kleinbardauer Hauptstraße",
+                  "Kleinbardauer Kirchstraße",
+                  "Zur Alten Schmiede"
+            ]
+      },
+      {
+            place: "Kleinbothen",
+            streets: [
+                  "Badstraße",
+                  "Dreiecksweg",
+                  "Marktstraße",
+                  "Zu Den Klippen"
+            ]
+      },
+      {
+            place: "Klinga",
+            streets: [
+                  "Am Steinbruch",
+                  "Birkenweg",
+                  "Buchenweg",
+                  "Dorfstraße",
+                  "Kastanienweg",
+                  "Lindenweg",
+                  "Mühlenweg"
+            ]
+      },
+      {
+            place: "Kuckeland",
+            streets: [
+                  "Kuckeland"
+            ]
+      },
+      {
+            place: "Köllmichen",
+            streets: [
+                  "Merschwitzer Straße",
+                  "Nauberger Landstraße"
+            ]
+      },
+      {
+            place: "Kössern",
+            streets: [
+                  "Am Brückenberg",
+                  "Am Forstberg",
+                  "Am Parkberg",
+                  "Am Thümmlitzsee",
+                  "an Der Muldenbrücke",
+                  "Böhlener Straße",
+                  "Feldseite",
+                  "Fischerberg",
+                  "Förstgener Straße",
+                  "Keiselwitzer Straße",
+                  "Kösserner Dorfstraße",
+                  "Mauergasse",
+                  "Tanndorfer Str.",
+                  "Zum Kaiserteich",
+                  "Zum Kösserner Rittergut"
+            ]
+      },
+      {
+            place: "Leipnitz",
+            streets: [
+                  "Am Borngrund",
+                  "Am Schulberg",
+                  "Am Spritzenhaus",
+                  "an Der Kirche",
+                  "Leipnitzer Hauptstraße",
+                  "Zeunitzer Straße",
+                  "Zum Rittergut",
+                  "Zum Sportplatz",
+                  "Zur Grube"
+            ]
+      },
+      {
+            place: "Leisenau",
+            streets: [
+                  "Kleinbardauer Straße"
+            ]
+      },
+      {
+            place: "Löbschütz",
+            streets: [
+                  "Löbschütz"
+            ]
+      },
+      {
+            place: "Motterwitz",
+            streets: [
+                  "Motterwitz"
+            ]
+      },
+      {
+            place: "Muschau",
+            streets: [
+                  "Buswendeschleife",
+                  "Muschau"
+            ]
+      },
+      {
+            place: "Mutzschen",
+            streets: [
+                  "Am Böhlitzberg",
+                  "Am Friedhof",
+                  "Am Göttwitzsee",
+                  "Am Lindigt",
+                  "an Der Rolle",
+                  "Baderwiese",
+                  "Berggasse",
+                  "Böhlitz",
+                  "Böhlitzer Weg",
+                  "Dr.-Robert-Koch-Straße",
+                  "Ehem. Schmalspurbahn Mügeln--Neichen",
+                  "Florian-Geyer-Siedlung",
+                  "Gewerbestraße",
+                  "Marktplatz",
+                  "Merschwitzer Weg",
+                  "Mutzschener Bahnhofstraße",
+                  "Mühlgasse",
+                  "Pfarrhäuser",
+                  "Thomas-Müntzer-Siedlung",
+                  "Zum Schloss",
+                  "Zum Storchennest"
+            ]
+      },
+      {
+            place: "Nauberg",
+            streets: [
+                  "Bischof-Benno-Ring",
+                  "Zschoppacher Straße",
+                  "Zum Kronprinz",
+                  "Zur Schanze"
+            ]
+      },
+      {
+            place: "Naundorf",
+            streets: [
+                  "Lindengasse",
+                  "Naundorfer Berg"
+            ]
+      },
+      {
+            place: "Nerchau",
+            streets: [
+                  "Alfred-Ackermann-Straße",
+                  "Alte Fabrikstraße",
+                  "Am Graben",
+                  "Am Grünen Winkel",
+                  "an Der Siedlung",
+                  "an Der Trift",
+                  "Beamtenschulstraße",
+                  "Cannewitzer Straße",
+                  "Eisenbahnstraße",
+                  "Goetheweg",
+                  "Gornewitzer Straße",
+                  "Grimmaische Straße",
+                  "Gänsemarkt",
+                  "Hugo-Koch-Straße",
+                  "Karl-Liebknecht-Straße",
+                  "Keesebergweg",
+                  "Kirchstraße",
+                  "Max-Kegel-Straße",
+                  "Neichener Str.",
+                  "Neichener Straße",
+                  "Nerchauer Hauptstraße",
+                  "Rathenaustraße",
+                  "Richard-Hessel-Straße",
+                  "Theodor-Körner-Straße",
+                  "Zur Kastanie"
+            ]
+      },
+      {
+            place: "Neunitz",
+            streets: [
+                  "Brunnenweg",
+                  "Döbener Landstraße",
+                  "Grechwitzer Landstraße",
+                  "Lange Wiese",
+                  "Neunitzer Waldweg",
+                  "Ziegeleistraße",
+                  "Zum Grund",
+                  "Zum Tonteich"
+            ]
+      },
+      {
+            place: "Nimbschen",
+            streets: [
+                  "Nimbschener Landstraße"
+            ]
+      },
+      {
+            place: "Ostrau",
+            streets: [
+                  "An der Alten Ziegelei",
+                  "Zur Ponicke"
+            ]
+      },
+      {
+            place: "Papsdorf",
+            streets: [
+                  "Papsdorfer Dorfstraße",
+                  "Papsdorfer Gasse"
+            ]
+      },
+      {
+            place: "Poischwitz",
+            streets: [
+                  "Poischwitz"
+            ]
+      },
+      {
+            place: "Pomßen",
+            streets: [
+                  "Am Sportplatz",
+                  "Hauptstraße",
+                  "Kurze Straße"
+            ]
+      },
+      {
+            place: "Prösitz",
+            streets: [
+                  "Prösitz"
+            ]
+      },
+      {
+            place: "Pöhsig",
+            streets: [
+                  "Aline",
+                  "Am Langgraben",
+                  "Bertha von Kattonitz Straße",
+                  "Grimmaer Landstraße",
+                  "Haubitzweg",
+                  "Zum Gewerbegebiet",
+                  "Zum Gutewasser"
+            ]
+      },
+      {
+            place: "Ragewitz",
+            streets: [
+                  "Am Dorfplatz",
+                  "Nauberger Weg",
+                  "Pöhsiger Weg",
+                  "Ragewitzer Straße",
+                  "Zum Schacht"
+            ]
+      },
+      {
+            place: "Roda",
+            streets: [
+                  "an Der Wiese",
+                  "Eichberg",
+                  "Rodaer Dorfplatz",
+                  "Rodaer Landstraße"
+            ]
+      },
+      {
+            place: "Schaddel",
+            streets: [
+                  "Hasenberg",
+                  "Zum Galgenberg",
+                  "Zur Schaddelmühle"
+            ]
+      },
+      {
+            place: "Schkortitz",
+            streets: [
+                  "Am Denkmal",
+                  "Am Lehmberg",
+                  "Im Winkel",
+                  "Marthaweg",
+                  "Naundorfer Straße"
+            ]
+      },
+      {
+            place: "Schönbach",
+            streets: [
+                  "Am Drachenberg",
+                  "Bad Lausicker Straße",
+                  "Colditzer Straße",
+                  "Zum Stausee"
+            ]
+      },
+      {
+            place: "Seidewitz",
+            streets: [
+                  "Am Schacht",
+                  "Forstweg",
+                  "Fürstenweg",
+                  "Grundweg",
+                  "Thümmlitzwaldstraße"
+            ]
+      },
+      {
+            place: "Sermuth",
+            streets: [
+                  "Am Beete",
+                  "Am Umspannwerk",
+                  "Freiberger Muldenbrücke",
+                  "Muldentalstraße"
+            ]
+      },
+      {
+            place: "Thümmlitz",
+            streets: [
+                  "Thümmlitz"
+            ]
+      },
+      {
+            place: "Thümmlitzwald",
+            streets: [
+                  "Leipnitz-Tanndorfer Straße",
+                  "Zankwiesenweg"
+            ]
+      },
+      {
+            place: "Thümmlitzwalde",
+            streets: [
+                  "a-Weg",
+                  "Ablaßer Straße",
+                  "Backofenweg",
+                  "Braunkohlenweg",
+                  "Erllner Weg",
+                  "Grüner Weg",
+                  "Halbmondweg / C-Weg",
+                  "Halbmondweg C-Weg",
+                  "Hegeweg",
+                  "Knoblochweg",
+                  "Thümmlitzseeweg",
+                  "Tiefer Weg",
+                  "Zwieselweg"
+            ]
+      },
+      {
+            place: "Wagelwitz",
+            streets: [
+                  "Am Winkel",
+                  "Cannewitzer Landstraße",
+                  "Gastewitzer Straße",
+                  "Lindenplatz",
+                  "Rodaer Straße"
+            ]
+      },
+      {
+            place: "Waldbardau",
+            streets: [
+                  "Am Fuchsberg",
+                  "Am Wespengrund",
+                  "an Der Linde",
+                  "Birkenstraße"
+            ]
+      },
+      {
+            place: "Wetteritz",
+            streets: [
+                  "Ackerweg",
+                  "Am Bielebornring",
+                  "Auwiesenweg",
+                  "Dohlenweg"
+            ]
+      },
+      {
+            place: "Zaschwitz",
+            streets: [
+                  "Alte Straße",
+                  "an Der Käserei",
+                  "Mittelgasse",
+                  "Zaschwitzer Dorfstraße"
+            ]
+      },
+      {
+            place: "Zeunitz",
+            streets: [
+                  "Zeunitz"
+            ]
+      },
+      {
+            place: "Zschetzsch",
+            streets: [
+                  "Am Born"
+            ]
+      },
+      {
+            place: "Zschoppach",
+            streets: [
+                  "Am Brunnen",
+                  "Dorfteichstraße",
+                  "Draschwitzer Straße",
+                  "Dresdner Straße",
+                  "Gutsberg",
+                  "K 8337",
+                  "Nauberger Straße",
+                  "Zur Bröse",
+                  "Zur Kirche"
+            ]
+      }
+];
+
+    const defaultAddressEntries = defaultAddressAreas.flatMap((area) =>
+      area.streets.map((street) => ({ place: area.place, street, custom: false }))
+    );
+    const defaultStreets = defaultAddressEntries.map((entry) => `${entry.place}|${entry.street}`);
+
+    const scenarioSelect = document.querySelector("#scenario");
+    const eventsInput = document.querySelector("#events");
+    const minDelayInput = document.querySelector("#minDelay");
+    const maxDelayInput = document.querySelector("#maxDelay");
+    const streetInput = document.querySelector("#streetInput");
+    const keywordCode = document.querySelector("#keywordCode");
+    const keywordDescription = document.querySelector("#keywordDescription");
+    const addStreetButton = document.querySelector("#addStreetButton");
+    const addKeywordButton = document.querySelector("#addKeywordButton");
+    const streetList = document.querySelector("#streetList");
+    const keywordList = document.querySelector("#keywordList");
+    const streetCount = document.querySelector("#streetCount");
+    const keywordCount = document.querySelector("#keywordCount");
+    const startButton = document.querySelector("#startButton");
+    const stopButton = document.querySelector("#stopButton");
+    const clearButton = document.querySelector("#clearButton");
+    const statusBox = document.querySelector("#status");
+    const currentEvent = document.querySelector("#currentEvent");
+    const runtimeWarning = document.querySelector("#runtimeWarning");
+    const log = document.querySelector("#log");
+
+    let customStreetEntries = normalizeCustomStreets(loadJson(storageKeys.streets, []));
+    let customKeywords = loadJson(storageKeys.keywords, []);
+    let rareKeywordSettings = loadJson(storageKeys.rareKeywords, {});
+    let timerId = null;
+    let running = false;
+    let nextEventNumber = 1;
+    let currentSettings = null;
+    let audioContext = null;
+
+    function loadJson(key, fallback) {
+      try {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : fallback;
+      } catch (_error) {
+        return fallback;
+      }
+    }
+
+    function normalizeCustomStreets(rawEntries) {
+      return rawEntries.map((entry) => {
+        if (typeof entry === "string") {
+          return { place: "Grimma", street: entry, custom: true };
+        }
+
+        return {
+          place: entry.place || "Grimma",
+          street: entry.street || "",
+          custom: true
+        };
+      }).filter((entry) => entry.street);
+    }
+
+    function allAddressEntries() {
+      return [...defaultAddressEntries, ...customStreetEntries];
+    }
+
+    function saveCustomData() {
+      localStorage.setItem(storageKeys.streets, JSON.stringify(customStreetEntries));
+      localStorage.setItem(storageKeys.keywords, JSON.stringify(customKeywords));
+      localStorage.setItem(storageKeys.rareKeywords, JSON.stringify(rareKeywordSettings));
+    }
+
+    function keywordId(code, description) {
+      return `${code}||${description}`;
+    }
+
+    function isRareByDefault(code, weight) {
+      return code.includes("2") || code === "BMA" || (weight ?? 1) < 1;
+    }
+
+    function isKeywordRare(code, description, weight) {
+      const id = keywordId(code, description);
+      return Object.prototype.hasOwnProperty.call(rareKeywordSettings, id)
+        ? rareKeywordSettings[id]
+        : isRareByDefault(code, weight);
+    }
+
+    function keywordWeight(code, description, weight) {
+      return isKeywordRare(code, description, weight) ? 0.2 : 1;
+    }
+
+    function addOptions(select, values) {
+      select.innerHTML = "";
+      values.forEach((value) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        select.appendChild(option);
+      });
+    }
+
+    function randomItem(items) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+
+    function weightedRandomItem(items) {
+      const totalWeight = items.reduce((sum, item) => sum + (item[2] ?? 1), 0);
+      let target = Math.random() * totalWeight;
+
+      for (const item of items) {
+        target -= item[2] ?? 1;
+        if (target <= 0) {
+          return item;
+        }
+      }
+
+      return items[items.length - 1];
+    }
+
+    function randomBetween(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function randomAddress() {
+      const customAreas = customStreetEntries.reduce((areas, entry) => {
+        let area = areas.find((item) => item.place === entry.place);
+        if (!area) {
+          area = { place: entry.place, streets: [] };
+          areas.push(area);
+        }
+        area.streets.push(entry);
+        return areas;
+      }, []);
+      const knownPlaces = new Set(defaultAddressAreas.map((area) => area.place));
+      const extraCustomAreas = customAreas.filter((area) => !knownPlaces.has(area.place));
+      const mergedDefaultAreas = defaultAddressAreas.map((area) => {
+        const customArea = customAreas.find((item) => item.place === area.place);
+        return customArea
+          ? { ...area, streets: [...area.streets, ...customArea.streets] }
+          : area;
+      });
+      const area = randomItem([...mergedDefaultAreas, ...extraCustomAreas]);
+      const picked = randomItem(area.streets);
+      const place = typeof picked === "string" ? area.place : picked.place;
+      const street = typeof picked === "string" ? picked : picked.street;
+      const houseNumber = Math.floor(randomBetween(1, 101));
+      return place === "Grimma"
+        ? `${street} ${houseNumber}, Grimma`
+        : `${street} ${houseNumber}, ${place}, Grimma`;
+    }
+
+    function timestamp() {
+      return new Date().toLocaleTimeString("de-DE", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+
+    function activeKeywords() {
+      const defaultKeywords = scenarios[currentSettings.scenario].map(([code, description, weight]) => [
+        code,
+        description,
+        keywordWeight(code, description, weight)
+      ]);
+      const ownKeywords = customKeywords.map(([code, description, weight]) => [
+        code,
+        description,
+        keywordWeight(code, description, weight)
+      ]);
+      return [...defaultKeywords, ...ownKeywords];
+    }
+
+    function buildEventLine(number) {
+      const [code, description] = weightedRandomItem(activeKeywords());
+      return `${String(number).padStart(3, "0")}. [${timestamp()}] ${code} - ${description} an Adresse ${randomAddress()}`;
+    }
+
+    function writeLog(text) {
+      if (log.textContent === "Bereit.") {
+        log.textContent = "";
+      }
+      log.textContent += `${text}\n`;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function prepareAudio() {
+      if (!audioContext) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioContext = new AudioContextClass();
+        }
+      }
+
+      if (audioContext && audioContext.state === "suspended") {
+        audioContext.resume();
+      }
+    }
+
+    function playAlertTone() {
+      if (!audioContext) {
+        return;
+      }
+
+      const start = audioContext.currentTime;
+      const pattern = [
+        { offset: 0, frequency: 880 },
+        { offset: 0.18, frequency: 660 }
+      ];
+
+      pattern.forEach((tone) => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(tone.frequency, start + tone.offset);
+        gain.gain.setValueAtTime(0.0001, start + tone.offset);
+        gain.gain.exponentialRampToValueAtTime(0.18, start + tone.offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + tone.offset + 0.14);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(start + tone.offset);
+        oscillator.stop(start + tone.offset + 0.15);
+      });
+    }
+
+    function flashCurrentEvent() {
+      currentEvent.classList.remove("flash");
+      void currentEvent.offsetWidth;
+      currentEvent.classList.add("flash");
+    }
+
+    function setRunning(isRunning) {
+      running = isRunning;
+      startButton.disabled = isRunning;
+      stopButton.disabled = !isRunning;
+      statusBox.textContent = isRunning ? "Simulation läuft" : "Bereit";
+    }
+
+    function readSettings() {
+      const events = Number(eventsInput.value);
+      const minDelay = Number(minDelayInput.value);
+      const maxDelay = Number(maxDelayInput.value);
+
+      if (!Number.isFinite(events) || events < 1) {
+        alert("Bitte mindestens 1 Einsatz einstellen.");
+        return null;
+      }
+
+      if (!Number.isFinite(minDelay) || !Number.isFinite(maxDelay) || minDelay < 0 || maxDelay < 0) {
+        alert("Die Zeitabstände müssen gültige, positive Zahlen sein.");
+        return null;
+      }
+
+      if (minDelay > maxDelay) {
+        alert("Der minimale Abstand darf nicht größer als der maximale Abstand sein.");
+        return null;
+      }
+
+      if (allAddressEntries().length === 0) {
+        alert("Bitte mindestens eine Straße eintragen.");
+        return null;
+      }
+
+      if (activeKeywordCount() === 0) {
+        alert("Bitte mindestens ein Einsatzstichwort eintragen.");
+        return null;
+      }
+
+      return {
+        scenario: scenarioSelect.value,
+        events: Math.floor(events),
+        minDelay,
+        maxDelay
+      };
+    }
+
+    function activeKeywordCount() {
+      return scenarios[scenarioSelect.value].length + customKeywords.length;
+    }
+
+    function generateNextEvent() {
+      if (!running || !currentSettings) {
+        return;
+      }
+
+      const line = buildEventLine(nextEventNumber);
+      currentEvent.textContent = line;
+      writeLog(line);
+      flashCurrentEvent();
+      playAlertTone();
+
+      if (nextEventNumber >= currentSettings.events) {
+        writeLog("Simulation beendet.");
+        currentEvent.textContent = "Simulation beendet.";
+        setRunning(false);
+        timerId = null;
+        return;
+      }
+
+      nextEventNumber += 1;
+      const delay = randomBetween(currentSettings.minDelay, currentSettings.maxDelay) * 1000;
+      timerId = window.setTimeout(generateNextEvent, delay);
+    }
+
+    function startSimulation() {
+      if (running) {
+        alert("Die Simulation läuft bereits.");
+        return;
+      }
+
+      const settings = readSettings();
+      if (!settings) {
+        return;
+      }
+
+      currentSettings = settings;
+      nextEventNumber = 1;
+      prepareAudio();
+      setRunning(true);
+      currentEvent.textContent = "Simulation läuft. Erster Einsatz wird erzeugt...";
+      writeLog(`Start: ${settings.scenario}, ${settings.events} Einsätze, ${settings.minDelay}-${settings.maxDelay} Sekunden Abstand.`);
+      generateNextEvent();
+    }
+
+    function stopSimulation() {
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
+      if (running) {
+        writeLog("Simulation wurde abgebrochen.");
+        currentEvent.textContent = "Simulation wurde abgebrochen.";
+      }
+      setRunning(false);
+    }
+
+    function clearLog() {
+      log.textContent = "Bereit.";
+      currentEvent.textContent = "Noch kein Einsatz erzeugt.";
+    }
+
+    function addStreet() {
+      const input = streetInput.value.trim();
+      if (!input) {
+        alert("Bitte einen Straßennamen eintragen.");
+        return;
+      }
+
+      const parts = input.split(":").map((part) => part.trim()).filter(Boolean);
+      const place = parts.length >= 2 ? parts[0] : "Grimma";
+      const street = parts.length >= 2 ? parts.slice(1).join(": ") : parts[0];
+      const key = `${place}|${street}`.toLowerCase();
+
+      if (allAddressEntries().some((entry) => `${entry.place}|${entry.street}`.toLowerCase() === key)) {
+        alert("Diese Straße ist für diesen Ortsteil bereits vorhanden.");
+        return;
+      }
+
+      customStreetEntries.push({ place, street, custom: true });
+      customStreetEntries.sort((a, b) => `${a.place} ${a.street}`.localeCompare(`${b.place} ${b.street}`, "de"));
+      streetInput.value = "";
+      saveCustomData();
+      renderLists();
+    }
+
+    function addKeyword() {
+      const code = keywordCode.value.trim().toUpperCase();
+      const description = keywordDescription.value.trim();
+
+      if (!code || !description) {
+        alert("Bitte Kennung und Beschreibung eintragen.");
+        return;
+      }
+
+      customKeywords.push([code, description]);
+      keywordCode.value = "";
+      keywordDescription.value = "";
+      saveCustomData();
+      renderLists();
+    }
+
+    function removeStreet(place, street) {
+      customStreetEntries = customStreetEntries.filter((entry) => entry.place !== place || entry.street !== street);
+      saveCustomData();
+      renderLists();
+    }
+
+    function removeKeyword(index) {
+      customKeywords.splice(index, 1);
+      saveCustomData();
+      renderLists();
+    }
+
+    function toggleKeywordRarity(code, description, weight) {
+      const id = keywordId(code, description);
+      rareKeywordSettings[id] = !isKeywordRare(code, description, weight);
+      saveCustomData();
+      renderLists();
+    }
+
+    function renderLists() {
+      streetList.innerHTML = "";
+      allAddressEntries()
+        .sort((a, b) => `${a.place} ${a.street}`.localeCompare(`${b.place} ${b.street}`, "de"))
+        .forEach((entry) => {
+        const row = document.createElement("div");
+        row.className = "list-item";
+
+        const text = document.createElement("span");
+        text.textContent = entry.place === "Grimma" ? entry.street : `${entry.street} (${entry.place})`;
+        row.appendChild(text);
+
+        if (entry.custom) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "remove";
+          button.textContent = "Entfernen";
+          button.addEventListener("click", () => removeStreet(entry.place, entry.street));
+          row.appendChild(button);
+        }
+
+        streetList.appendChild(row);
+      });
+
+      keywordList.innerHTML = "";
+      const defaultKeywords = scenarios[scenarioSelect.value].map(([code, description, weight]) => ({
+        code,
+        description,
+        weight,
+        removable: false,
+        index: -1
+      }));
+      const ownKeywords = customKeywords.map(([code, description, weight], index) => ({
+        code,
+        description,
+        weight,
+        removable: true,
+        index
+      }));
+
+      [...defaultKeywords, ...ownKeywords].forEach((keyword) => {
+        const row = document.createElement("div");
+        row.className = "list-item";
+
+        const text = document.createElement("span");
+        const rare = isKeywordRare(keyword.code, keyword.description, keyword.weight);
+        const rarity = rare ? " (selten)" : "";
+        text.textContent = `${keyword.code} - ${keyword.description}${rarity}`;
+        row.appendChild(text);
+
+        const rareButton = document.createElement("button");
+        rareButton.type = "button";
+        rareButton.className = "remove";
+        rareButton.textContent = rare ? "Normal" : "Selten";
+        rareButton.addEventListener("click", () => toggleKeywordRarity(keyword.code, keyword.description, keyword.weight));
+        row.appendChild(rareButton);
+
+        if (keyword.removable) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "remove";
+          button.textContent = "Entfernen";
+          button.addEventListener("click", () => removeKeyword(keyword.index));
+          row.appendChild(button);
+        }
+
+        keywordList.appendChild(row);
+      });
+
+      streetCount.textContent = `${allAddressEntries().length} Straßen im Adresspool. Erst wird der Ortsteil gleichverteilt gezogen, dann eine Straße daraus.`;
+      keywordCount.textContent = `${activeKeywordCount()} Stichworte aktiv. Kennungen mit 2 und BMA sind automatisch selten. Per Knopf kann jedes Stichwort umgestellt werden.`;
+    }
+
+    addOptions(scenarioSelect, Object.keys(scenarios));
+    scenarioSelect.addEventListener("change", renderLists);
+    addStreetButton.addEventListener("click", addStreet);
+    addKeywordButton.addEventListener("click", addKeyword);
+    streetInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        addStreet();
+      }
+    });
+    keywordDescription.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        addKeyword();
+      }
+    });
+    startButton.addEventListener("click", startSimulation);
+    stopButton.addEventListener("click", stopSimulation);
+    clearButton.addEventListener("click", clearLog);
+    renderLists();
+    runtimeWarning.classList.add("ready");
+  </script>
+</body>
+</html>
