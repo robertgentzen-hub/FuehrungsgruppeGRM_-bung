@@ -89,6 +89,24 @@
       align-items: end;
     }
 
+    .checkbox-row {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      font-weight: 700;
+    }
+
+    .checkbox-row input {
+      width: 20px;
+      height: 20px;
+      padding: 0;
+    }
+
     .manage-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -313,14 +331,38 @@
           <input id="events" type="number" min="1" max="999" step="1" value="15">
         </div>
         <div>
-          <label for="minDelay">Min. Abstand in Sekunden</label>
-          <input id="minDelay" type="number" min="0" max="3600" step="0.5" value="2">
+          <label for="progression">Lageverlauf</label>
+          <select id="progression">
+            <option value="waves">Wellenlage</option>
+            <option value="steady">Gleichmäßig</option>
+            <option value="escalating">Eskalierend</option>
+            <option value="cooling">Abklingend</option>
+          </select>
         </div>
         <div>
-          <label for="maxDelay">Max. Abstand in Sekunden</label>
-          <input id="maxDelay" type="number" min="0" max="3600" step="0.5" value="5">
+          <label for="focusMode">Ortsteil-Schwerpunkt</label>
+          <select id="focusMode">
+            <option value="auto">Automatisch</option>
+            <option value="off">Aus</option>
+          </select>
+        </div>
+        <div>
+          <label for="minDelay">Kürzester Abstand in Sekunden</label>
+          <input id="minDelay" type="number" min="5" max="3600" step="1" value="15">
+        </div>
+        <div>
+          <label for="maxDelay">Längster Grundabstand in Sekunden</label>
+          <input id="maxDelay" type="number" min="5" max="3600" step="1" value="45">
+        </div>
+        <div>
+          <label for="followUpMode">Folgeeinsätze</label>
+          <div class="checkbox-row">
+            <input id="followUpMode" type="checkbox" checked>
+            <span>gleicher Ortsteil wahrscheinlicher</span>
+          </div>
         </div>
       </div>
+      <div class="hint" id="modeHint"></div>
       <div class="hint">Hausnummern werden zufällig erzeugt. Es werden keine echten Personendaten verwendet.</div>
     </section>
 
@@ -412,9 +454,9 @@
         ["B2", "Dachstuhlbrand nach Blitzeinschlag", 0.2],
         ["B2", "Brand an Gartenlaube nach Kurzschluss", 0.2],
         ["B2", "Rauchentwicklung aus Sicherungskasten", 0.2],
-        ["ABC", "Auslaufende Betriebsstoffe nach Verkehrsunfall"],
-        ["ABC", "Gasgeruch nach Sturmschaden"],
-        ["ABC", "Gefahrstoffbehälter im Bachlauf"],
+        ["ABC1", "Auslaufende Betriebsstoffe nach Verkehrsunfall", 0.2],
+        ["ABC2", "Gasgeruch nach Sturmschaden"],
+        ["ABC2", "Gefahrstoffbehälter im Bachlauf"],
         ["TH1", "Person im Aufzug eingeschlossen nach Stromausfall"],
         ["TH1", "Straße überflutet"],
         ["TH2", "Unterführung überflutet"],
@@ -741,8 +783,7 @@
             place: "Förstgen",
             streets: [
                   "Bäckerstraße",
-                  "Fährweg",
-                  "Zum Thümmlitzsee"
+                  "Fährweg"
             ]
       },
       {
@@ -977,7 +1018,6 @@
                   "Am Brückenberg",
                   "Am Forstberg",
                   "Am Parkberg",
-                  "Am Thümmlitzsee",
                   "an Der Muldenbrücke",
                   "Böhlener Straße",
                   "Feldseite",
@@ -1003,12 +1043,6 @@
                   "Zum Rittergut",
                   "Zum Sportplatz",
                   "Zur Grube"
-            ]
-      },
-      {
-            place: "Leisenau",
-            streets: [
-                  "Kleinbardauer Straße"
             ]
       },
       {
@@ -1205,22 +1239,12 @@
             ]
       },
       {
-            place: "Schönbach",
-            streets: [
-                  "Am Drachenberg",
-                  "Bad Lausicker Straße",
-                  "Colditzer Straße",
-                  "Zum Stausee"
-            ]
-      },
-      {
             place: "Seidewitz",
             streets: [
                   "Am Schacht",
                   "Forstweg",
                   "Fürstenweg",
-                  "Grundweg",
-                  "Thümmlitzwaldstraße"
+                  "Grundweg"
             ]
       },
       {
@@ -1230,37 +1254,6 @@
                   "Am Umspannwerk",
                   "Freiberger Muldenbrücke",
                   "Muldentalstraße"
-            ]
-      },
-      {
-            place: "Thümmlitz",
-            streets: [
-                  "Thümmlitz"
-            ]
-      },
-      {
-            place: "Thümmlitzwald",
-            streets: [
-                  "Leipnitz-Tanndorfer Straße",
-                  "Zankwiesenweg"
-            ]
-      },
-      {
-            place: "Thümmlitzwalde",
-            streets: [
-                  "a-Weg",
-                  "Ablaßer Straße",
-                  "Backofenweg",
-                  "Braunkohlenweg",
-                  "Erllner Weg",
-                  "Grüner Weg",
-                  "Halbmondweg / C-Weg",
-                  "Halbmondweg C-Weg",
-                  "Hegeweg",
-                  "Knoblochweg",
-                  "Thümmlitzseeweg",
-                  "Tiefer Weg",
-                  "Zwieselweg"
             ]
       },
       {
@@ -1307,12 +1300,6 @@
             ]
       },
       {
-            place: "Zschetzsch",
-            streets: [
-                  "Am Born"
-            ]
-      },
-      {
             place: "Zschoppach",
             streets: [
                   "Am Brunnen",
@@ -1320,7 +1307,6 @@
                   "Draschwitzer Straße",
                   "Dresdner Straße",
                   "Gutsberg",
-                  "K 8337",
                   "Nauberger Straße",
                   "Zur Bröse",
                   "Zur Kirche"
@@ -1335,8 +1321,12 @@
 
     const scenarioSelect = document.querySelector("#scenario");
     const eventsInput = document.querySelector("#events");
+    const progressionSelect = document.querySelector("#progression");
+    const focusModeSelect = document.querySelector("#focusMode");
     const minDelayInput = document.querySelector("#minDelay");
     const maxDelayInput = document.querySelector("#maxDelay");
+    const followUpModeInput = document.querySelector("#followUpMode");
+    const modeHint = document.querySelector("#modeHint");
     const streetInput = document.querySelector("#streetInput");
     const keywordCode = document.querySelector("#keywordCode");
     const keywordDescription = document.querySelector("#keywordDescription");
@@ -1362,6 +1352,8 @@
     let nextEventNumber = 1;
     let currentSettings = null;
     let audioContext = null;
+    let lastDelaySeconds = null;
+    let lastPlace = null;
 
     function loadJson(key, fallback) {
       try {
@@ -1404,6 +1396,16 @@
       return code.includes("2") || code === "BMA" || (weight ?? 1) < 1;
     }
 
+    function defaultKeywordWeight(code, weight) {
+      if (code.startsWith("ABC") || code === "B2" || code === "BMA") {
+        return 0.08;
+      }
+      if (code.includes("2") || (weight ?? 1) < 1) {
+        return 0.25;
+      }
+      return 1;
+    }
+
     function isKeywordRare(code, description, weight) {
       const id = keywordId(code, description);
       return Object.prototype.hasOwnProperty.call(rareKeywordSettings, id)
@@ -1412,7 +1414,7 @@
     }
 
     function keywordWeight(code, description, weight) {
-      return isKeywordRare(code, description, weight) ? 0.2 : 1;
+      return isKeywordRare(code, description, weight) ? defaultKeywordWeight(code, weight) : 1;
     }
 
     function addOptions(select, values) {
@@ -1447,7 +1449,7 @@
       return Math.random() * (max - min) + min;
     }
 
-    function randomAddress() {
+    function selectableAddressAreas() {
       const customAreas = customStreetEntries.reduce((areas, entry) => {
         let area = areas.find((item) => item.place === entry.place);
         if (!area) {
@@ -1465,14 +1467,42 @@
           ? { ...area, streets: [...area.streets, ...customArea.streets] }
           : area;
       });
-      const area = randomItem([...mergedDefaultAreas, ...extraCustomAreas]);
+      return [...mergedDefaultAreas, ...extraCustomAreas];
+    }
+
+    function pickAddressArea() {
+      const areas = selectableAddressAreas();
+
+      if (currentSettings.followUpMode && lastPlace && Math.random() < 0.35) {
+        const followUpArea = areas.find((area) => area.place === lastPlace);
+        if (followUpArea) {
+          return followUpArea;
+        }
+      }
+
+      if (currentSettings.focusMode === "auto" && currentSettings.focusPlaces.length > 0 && Math.random() < 0.7) {
+        const focusAreas = areas.filter((area) => currentSettings.focusPlaces.includes(area.place));
+        if (focusAreas.length > 0) {
+          return randomItem(focusAreas);
+        }
+      }
+
+      return randomItem(areas);
+    }
+
+    function randomAddress() {
+      const area = pickAddressArea();
       const picked = randomItem(area.streets);
       const place = typeof picked === "string" ? area.place : picked.place;
       const street = typeof picked === "string" ? picked : picked.street;
       const houseNumber = Math.floor(randomBetween(1, 101));
-      return place === "Grimma"
-        ? `${street} ${houseNumber}, Grimma`
-        : `${street} ${houseNumber}, ${place}, Grimma`;
+      lastPlace = place;
+      return {
+        place,
+        text: place === "Grimma"
+          ? `${street} ${houseNumber}, Grimma`
+          : `${street} ${houseNumber}, ${place}, Grimma`
+      };
     }
 
     function timestamp() {
@@ -1499,7 +1529,8 @@
 
     function buildEventLine(number) {
       const [code, description] = weightedRandomItem(activeKeywords());
-      return `${String(number).padStart(3, "0")}. [${timestamp()}] ${code} - ${description} an Adresse ${randomAddress()}`;
+      const address = randomAddress();
+      return `${String(number).padStart(3, "0")}. [${timestamp()}] ${code} - ${description} an Adresse ${address.text}`;
     }
 
     function writeLog(text) {
@@ -1595,6 +1626,10 @@
       return {
         scenario: scenarioSelect.value,
         events: Math.floor(events),
+        progression: progressionSelect.value,
+        focusMode: focusModeSelect.value,
+        followUpMode: followUpModeInput.checked,
+        focusPlaces: [],
         minDelay,
         maxDelay
       };
@@ -1602,6 +1637,78 @@
 
     function activeKeywordCount() {
       return scenarios[scenarioSelect.value].length + customKeywords.length;
+    }
+
+    function progressionLabel(value) {
+      return {
+        waves: "Wellenlage",
+        steady: "gleichmäßig",
+        escalating: "eskalierend",
+        cooling: "abklingend"
+      }[value] || value;
+    }
+
+    function progressionDescription(value) {
+      return {
+        waves: "Wellenlage: ruhiger Beginn, dichte Hauptphase, danach wieder ruhigere Nachmeldungen.",
+        steady: "Gleichmäßig: die Abstände werden ohne Lagekurve zufällig zwischen kürzestem Abstand und längstem Grundabstand gewählt.",
+        escalating: "Eskalierend: am Anfang längere Abstände, später wird die Lage dichter. Der kürzeste Abstand bleibt geschützt.",
+        cooling: "Abklingend: am Anfang dichter, später werden die Abstände länger."
+      }[value] || "";
+    }
+
+    function updateModeHint() {
+      const focusText = focusModeSelect.value === "auto"
+        ? "Automatischer Schwerpunkt: beim Start werden mehrere Ortsteile als Schwerpunkt gezogen; dort kommen mehr Einsätze."
+        : "Ortsteil-Schwerpunkt aus: die Ortsteile werden gleichverteilt gezogen.";
+      const followUpText = followUpModeInput.checked
+        ? "Folgeeinsätze: Nach einem Einsatz wird beim nächsten Einsatz mit erhöhter Wahrscheinlichkeit wieder derselbe Ortsteil gewählt. So entstehen realistische Häufungen, z. B. mehrere Meldungen aus Nerchau oder Großbothen nacheinander. Es ist keine Garantie; andere Ortsteile bleiben weiterhin möglich."
+        : "Folgeeinsätze aus: der vorherige Ortsteil beeinflusst die nächste Adresse nicht.";
+
+      modeHint.textContent = `${progressionDescription(progressionSelect.value)} ${focusText} ${followUpText} Der kürzeste Abstand wird nie unterschritten; der längste Grundabstand bleibt die Orientierung für ruhige Phasen.`;
+    }
+
+    function pickFocusPlaces(count = 3) {
+      const areas = selectableAddressAreas();
+      const shuffled = [...areas].sort(() => Math.random() - 0.5);
+      return shuffled.slice(0, Math.min(count, shuffled.length)).map((area) => area.place);
+    }
+
+    function progressionMultiplier(progress) {
+      if (currentSettings.progression === "steady") {
+        return 1;
+      }
+
+      if (currentSettings.progression === "escalating") {
+        return 1.5 - progress * 0.65;
+      }
+
+      if (currentSettings.progression === "cooling") {
+        return 0.85 + progress * 0.85;
+      }
+
+      if (progress < 0.2) {
+        return 1.45;
+      }
+      if (progress < 0.65) {
+        return 0.9;
+      }
+      return 1.25;
+    }
+
+    function nextDelaySeconds() {
+      const progress = Math.min(1, nextEventNumber / Math.max(1, currentSettings.events));
+      const base = randomBetween(currentSettings.minDelay, currentSettings.maxDelay);
+      const shaped = base * progressionMultiplier(progress);
+      let delay = Math.max(currentSettings.minDelay, Math.min(currentSettings.maxDelay * 1.6, shaped));
+
+      // Keine Hektik: Nach einem sehr kurzen Abstand folgt nicht direkt der naechste kurze Abstand.
+      if (lastDelaySeconds !== null && lastDelaySeconds <= currentSettings.minDelay * 1.25) {
+        delay = Math.max(delay, currentSettings.minDelay * 1.8);
+      }
+
+      lastDelaySeconds = delay;
+      return delay;
     }
 
     function generateNextEvent() {
@@ -1624,7 +1731,7 @@
       }
 
       nextEventNumber += 1;
-      const delay = randomBetween(currentSettings.minDelay, currentSettings.maxDelay) * 1000;
+      const delay = nextDelaySeconds() * 1000;
       timerId = window.setTimeout(generateNextEvent, delay);
     }
 
@@ -1640,11 +1747,17 @@
       }
 
       currentSettings = settings;
+      currentSettings.focusPlaces = settings.focusMode === "auto" ? pickFocusPlaces(3) : [];
       nextEventNumber = 1;
+      lastDelaySeconds = null;
+      lastPlace = null;
       prepareAudio();
       setRunning(true);
       currentEvent.textContent = "Simulation läuft. Erster Einsatz wird erzeugt...";
-      writeLog(`Start: ${settings.scenario}, ${settings.events} Einsätze, ${settings.minDelay}-${settings.maxDelay} Sekunden Abstand.`);
+      writeLog(`Start: ${settings.scenario}, ${settings.events} Einsätze, ${settings.minDelay}-${settings.maxDelay} Sekunden Abstand, Verlauf: ${progressionLabel(settings.progression)}.`);
+      if (currentSettings.focusPlaces.length > 0) {
+        writeLog(`Schwerpunkt-Ortsteile: ${currentSettings.focusPlaces.join(", ")}.`);
+      }
       generateNextEvent();
     }
 
@@ -1770,7 +1883,8 @@
 
         const text = document.createElement("span");
         const rare = isKeywordRare(keyword.code, keyword.description, keyword.weight);
-        const rarity = rare ? " (selten)" : "";
+        const effectiveWeight = keywordWeight(keyword.code, keyword.description, keyword.weight);
+        const rarity = rare ? (effectiveWeight <= 0.1 ? " (sehr selten)" : " (selten)") : "";
         text.textContent = `${keyword.code} - ${keyword.description}${rarity}`;
         row.appendChild(text);
 
@@ -1794,11 +1908,14 @@
       });
 
       streetCount.textContent = `${allAddressEntries().length} Straßen im Adresspool. Erst wird der Ortsteil gleichverteilt gezogen, dann eine Straße daraus.`;
-      keywordCount.textContent = `${activeKeywordCount()} Stichworte aktiv. Kennungen mit 2 und BMA sind automatisch selten. Per Knopf kann jedes Stichwort umgestellt werden.`;
+      keywordCount.textContent = `${activeKeywordCount()} Stichworte aktiv. TH2 ist selten, ABC/B2/BMA sind sehr selten. Per Knopf kann jedes Stichwort umgestellt werden.`;
     }
 
     addOptions(scenarioSelect, Object.keys(scenarios));
     scenarioSelect.addEventListener("change", renderLists);
+    progressionSelect.addEventListener("change", updateModeHint);
+    focusModeSelect.addEventListener("change", updateModeHint);
+    followUpModeInput.addEventListener("change", updateModeHint);
     addStreetButton.addEventListener("click", addStreet);
     addKeywordButton.addEventListener("click", addKeyword);
     streetInput.addEventListener("keydown", (event) => {
@@ -1814,6 +1931,7 @@
     startButton.addEventListener("click", startSimulation);
     stopButton.addEventListener("click", stopSimulation);
     clearButton.addEventListener("click", clearLog);
+    updateModeHint();
     renderLists();
     runtimeWarning.classList.add("ready");
   </script>
